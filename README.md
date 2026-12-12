@@ -1,16 +1,19 @@
 # ANI-SWE Tester
 
-Český statický trenažér otevřených otázek pro teoretickou část zkoušky na FIT ČVUT. Bez sestavení, síťových závislostí a automatického hodnocení.
+Český statický trenažér teoretické části zkoušky na FIT ČVUT. Bez sestavení, backendu a automatického hodnocení.
 
-Otevřete [test](https://coldquite.github.io/ani-swe-tester/) nebo [přehled](https://coldquite.github.io/ani-swe-tester/overview.html). V procvičování si po odkrytí odpovědi přidělte body. Přeskočená otázka má nulu. Chybné odpovědi lze opakovat na konci. Při opuštění stránky se odpovědi neukládají. Simulace vybírá z celého souboru, preferuje novější otázky a různé přednášky. Poměr témat není oficiální.
+[Procvičování](https://coldquite.github.io/ani-swe-tester/) · [AI-generated](https://coldquite.github.io/ani-swe-tester/index.html?set=ai) · [Přehled 167 otázek](https://coldquite.github.io/ani-swe-tester/overview.html) · [Smíšená zkouška](https://coldquite.github.io/ani-swe-tester/index.html?mode=exam&source=mixed)
 
-## Obsah
+## Jak trénovat
 
-- [Audit a licence](docs/question-bank-audit.md)
-- scripts/questions.js obsahuje jedinou banku. Strany odkazují do sloučeného PDF, číslováno od 1. V sekci Podklady a licence lze lokálně vybrat soubor. Při přechodu na jinou stránku se výběr ruší.
-- scripts/question-sets.js definuje filtry a výběr testu. P1 a samostatná sbírka zatím nemají způsobilé otázky.
-- Test banky a simulací spustíte příkazem `node tests/check.cjs`. Pro lokální HTTP lze použít `python3 -m http.server`.
+Zvolte sadu nebo zdroj simulace. Cvičná část A obsahuje sedm dvoubodových a dvě tříbodové otázky. Hranice je 10 z 20. Jde o model podle ledna 2026. Po odevzdání porovnejte odpovědi a přidělte si body. Prázdná odpověď u zkoušky má nulu. Chyby lze zopakovat. Při odchodu se odpovědi neukládají.
 
-## Publikace
+- [Historický audit a licence](docs/question-bank-audit.md) · 67 otázek v scripts/questions.js. Všechny použitelné otázky ze sbírky mají také doložený termín.
+- [Pokrytí přednášek](docs/ai-generated/coverage-report.md) · 100 doplňkových otázek v scripts/ai-questions.js bez smyšlených dat. P1 má jen nová zadání.
+- [Rozbor stylu zkoušek](docs/ai-generated/exam-style.md) · podklad pro obtížnost a délku odpovědí.
 
-V nastavení GitHub Pages vyberte GitHub Actions. Workflow static.yml nasazuje kořen projektu při zápisu do main nebo ručním spuštění. PDF do repozitáře nepatří.
+Pro odkazy na stránky připojte vlastní lecture-01_merged.pdf v části Podklady a licence. Soubor zůstane v prohlížeči do změny stránky. V příkladech předpokládáme běžné prefixy RDF, RDFS, OWL, XSD a slovníků, ex: označuje ukázkový jmenný prostor.
+
+## Vývoj
+
+Otevřete index.html nebo spusťte `python3 -m http.server`. Test bank a všech režimů spustíte přes `node tests/check.cjs`. Workflow static.yml nasazuje kořen repozitáře na GitHub Pages při zápisu do main nebo při ručním spuštění. PDF do repozitáře nepatří.

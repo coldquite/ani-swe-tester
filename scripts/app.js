@@ -10,6 +10,22 @@ const params = new URLSearchParams(location.search);
 const overview = document.body.classList.contains("overview");
 const exam = !overview && params.get("mode") === "exam";
 let set = Object.hasOwn(sets, params.get("set")) ? params.get("set") : "all";
+const originLabel = (q) =>
+  q.origin === "ai"
+    ? "AI-generated"
+    : q.dates.length
+      ? "Zkouška"
+      : "Studijní materiály";
+const badge = (q) =>
+  '<span class="sourceTag ' +
+  (q.origin === "ai" ? "ai" : "") +
+  '">' +
+  originLabel(q) +
+  "</span>";
+let mode = ["history", "ai", "mixed"].includes(params.get("source"))
+  ? params.get("source")
+  : "history";
+if (overview && !params.has("set")) set = "combined";
 const app = $("app"),
   options = $("options");
 const files = {};
@@ -24,7 +40,11 @@ function navigation() {
   $("nav").innerHTML = [
     ["index.html?set=" + set, "Procvičování", !overview && !exam],
     ["index.html?mode=exam", "Simulace zkoušky", exam],
-    ["overview.html?set=" + set, "Přehled otázek", overview],
+    [
+      "overview.html?set=" + (set === "all" ? "combined" : set),
+      "Přehled otázek",
+      overview,
+    ],
   ]
     .map(
       ([url, label, on]) =>
@@ -39,10 +59,17 @@ function navigation() {
     .join("");
 }
 navigation();
+function setRank(id) {
+  if (id === "all") return 0;
+  if (id === "combined") return 1;
+  if (id === "ai") return 2;
+  return 3;
+}
 function selector() {
   return (
     '<label>Sada otázek<select id="set">' +
     Object.entries(sets)
+      .sort(([a], [b]) => setRank(a) - setRank(b))
       .map(
         ([id, [label]]) =>
           '<option value="' +
@@ -102,6 +129,43 @@ for (const type of ["lecture", "study"]) {
   };
 }
 function sources(q) {
+  if (q.origin === "ai")
+    return (
+      '<div class="sources muted"><strong>' +
+      q.block +
+      " · " +
+      esc(q.lectureName) +
+      "</strong><p>" +
+      esc(q.topic) +
+      " · " +
+      q.id +
+      "</p><p>Vlastní PDF · " +
+      q.pages
+        .map(
+          (p, i) =>
+            pdf("lecture", p) +
+            (q.slides[i].includes("–") ? " (snímky " : " (snímek ") +
+            q.slides[i] +
+            ")",
+        )
+        .join(", ") +
+      "</p>" +
+      (q.refs.length
+        ? "<details><summary>Technické zdroje</summary>" +
+          q.refs
+            .map(
+              (url) =>
+                '<p><a target="_blank" rel="noopener" href="' +
+                url +
+                '">' +
+                esc(url) +
+                "</a></p>",
+            )
+            .join("") +
+          "</details>"
+        : "") +
+      "</div>"
+    );
   return (
     '<div class="sources muted"><p>Přednáška ' +
     q.lecture +
@@ -152,6 +216,13 @@ function answer(q) {
         esc(q.prefixes) +
         "</pre></details>"
       : "") +
+    (q.criteria
+      ? '<section class="rubric"><h3>Hodnocení · cvičné</h3><p>Za každou správnou část si přičtěte 1 bod. Pro plný počet splňte všechna kritéria.</p><ul>' +
+        q.criteria.map((c) => "<li>" + esc(c) + "</li>").join("") +
+        "</ul><p><strong>Častá chyba</strong> · " +
+        esc(q.error) +
+        ". Za chybnou část ani prázdnou odpověď body nepřičítejte.</p></section>"
+      : "") +
     sources(q)
   );
 }
@@ -171,22 +242,43 @@ function showOverview() {
     '<h1>Přehled otázek</h1><div class="filters">' +
     selector() +
     '<label>Téma<select id="topic"><option value="">Všechna témata</option>' +
-    [...new Set(questions.map((q) => q.topic))]
+    [...new Set(bank.map((q) => q.topic))]
       .sort((a, b) => a.localeCompare(b, "cs"))
       .map((t) => "<option>" + t + "</option>")
       .join("") +
     '</select></label></div><div class="filters"><label>Hledat<input type="search" id="search" placeholder="Otázka, odpověď nebo datum"></label>' +
-    '<label>Původ<select id="origin"><option value="">Všechny zdroje</option><option>část A</option><option>rekonstrukce A</option><option>starší formát</option><option value="sbírka">Také ve sbírce</option></select></label></div>';
-  function filter() {
+    '<label>Původ<select id="origin"><option value="">Všechny zdroje</option><option value="history">Historické zkoušky</option><option value="ai">AI-generated</option><option value="study">Pouze studijní materiály</option><option>část A</option><option>rekonstrukce A</option><option>starší formát</option><option value="sbírka">Také ve sbírce</option></select></label><label>Přednáška<select id="block"><option value="">Všechny přednášky</option>' +
+    blocks
+      .map((_, i) =>
+        i ? '<option value="' + i + '">' + blockName(i) + "</option>" : "",
+      )
+      .join("") +
+    "</select></label></div>";
+  function filter(event) {
+    if (event?.target.id === "origin" && $("origin").value) {
+      const isAI = $("origin").value === "ai";
+      if (
+        $("set").value !== "combined" &&
+        isAI !== $("set").value.startsWith("ai")
+      )
+        $("set").value = "combined";
+    }
+    if (event?.target.id === "set") $("origin").value = "";
     set = $("set").value;
     navigation();
     const term = $("search").value.trim().toLowerCase();
     const list = getQuestions(set).filter(
       (q) =>
+        (!$("block").value || q.lecture === Number($("block").value)) &&
         (!$("topic").value || q.topic === $("topic").value) &&
         (!$("origin").value ||
+          ($("origin").value === "history" && q.dates.length) ||
+          ($("origin").value === "ai" && q.origin === "ai") ||
+          ($("origin").value === "study" &&
+            !q.dates.length &&
+            q.origin !== "ai") ||
           q.sources.some((r) => r.section === $("origin").value)) &&
-        [q.text, q.textAnswer, q.note, q.example, ...q.dates]
+        [q.id, q.topic, q.text, q.textAnswer, q.note, q.example, ...q.dates]
           .join(" ")
           .toLowerCase()
           .includes(term),
@@ -195,7 +287,7 @@ function showOverview() {
       '<div class="row"><strong>Počet otázek · ' +
       list.length +
       " / " +
-      questions.length +
+      getQuestions(set).length +
       '</strong><button id="reset">Zrušit filtry</button></div>' +
       (list.length
         ? list
@@ -203,14 +295,18 @@ function showOverview() {
               (q) =>
                 '<article id="' +
                 q.id +
-                '"><div class="row"><span class="badge">P' +
-                q.lecture +
+                '"><div class="row"><span class="badge">' +
+                (q.block || "P" + q.lecture) +
                 " · " +
                 q.topic +
-                "</span><small>" +
+                "</span>" +
+                badge(q) +
+                "<small>" +
                 q.points +
-                " b. · počet termínů " +
-                q.dates.length +
+                " b." +
+                (q.origin === "ai"
+                  ? ""
+                  : " · počet termínů " + q.dates.length) +
                 "</small></div><h2>" +
                 esc(q.text) +
                 "</h2><small>" +
@@ -222,7 +318,7 @@ function showOverview() {
             .join("")
         : empty());
     $("reset").onclick = () => {
-      set = "all";
+      set = "combined";
       showOverview();
     };
     linkFiles();
@@ -293,8 +389,12 @@ function marks(q, i) {
 function title(q, i) {
   return (
     '<div class="question"><div class="row"><span>' +
-    (exam ? "Část A · otázka " + (i + 1) : "P" + q.lecture + " · " + q.topic) +
-    "</span><span>" +
+    (exam
+      ? "Část A · otázka " + (i + 1)
+      : (q.block || "P" + q.lecture) + " · " + q.topic) +
+    "</span>" +
+    badge(q) +
+    "<span>" +
     q.points +
     " b.</span></div><h2>" +
     esc(q.text) +
@@ -363,7 +463,7 @@ function render() {
     };
   $("restart").onclick = () => {
     if (!dirty || confirm("Zahodit odpovědi a začít znovu?"))
-      exam ? start(examQuestions()) : start(list.slice());
+      exam ? start(examQuestions(mode)) : start(list.slice());
   };
   $("next").onclick = () => {
     if (exam && last) {
@@ -429,7 +529,9 @@ function review() {
   $("again").onclick = () => {
     if (!dirty || confirm("Ukončit hodnocení?")) {
       dirty = false;
-      location.href = exam ? "index.html?mode=exam" : "index.html?set=" + set;
+      location.href = exam
+        ? "index.html?mode=exam&source=" + mode
+        : "index.html?set=" + set;
     }
   };
   update();
@@ -474,11 +576,24 @@ if (overview) showOverview();
 else if (exam) {
   options.innerHTML =
     '<h1>Simulace zkoušky · část A</h1><p class="muted">Tréninkový model podle ledna 2026 · 7 × 2 + 2 × 3 body · hranice 10 z 20. Skutečné zadání se může lišit. Řešení a sebehodnocení se zobrazí po odevzdání.</p>';
-  start(examQuestions());
+  options.innerHTML +=
+    '<label>Zdroj otázek<select id="examSource"><option value="history">Pouze historické otázky</option><option value="ai">Pouze AI-generated</option><option value="mixed">Smíšený test · 4 + 5</option></select></label>';
+  const picker = $("examSource");
+  picker.value = mode;
+  picker.onchange = () => {
+    if (dirty && !confirm("Zahodit odpovědi a změnit zdroj?")) {
+      picker.value = mode;
+      return;
+    }
+    mode = picker.value;
+    history.replaceState(null, "", "?mode=exam&source=" + mode);
+    start(examQuestions(mode));
+  };
+  start(examQuestions(mode));
 } else {
   practice();
   const ids = params.get("retry")?.split(",") || [];
-  const missed = questions.filter((q) => ids.includes(q.id));
+  const missed = bank.filter((q) => ids.includes(q.id));
   if (missed.length) {
     options.innerHTML = "<strong>Opakování chyb</strong>";
     start(missed);
