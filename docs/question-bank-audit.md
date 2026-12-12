@@ -247,7 +247,7 @@ Kontrolní odkazy na W3C
 
 ## Původ a licence
 
-Znění a adaptace otázek z FIT Wiki © přispěvatelé FIT Wiki, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Překlad, jazykové úpravy, sjednocení a nová neoficiální řešení pod stejnou licencí. U sbírky pouze krátké identifikační citace. PDF se nešíří.
+Znění a adaptace otázek z FIT Wiki © přispěvatelé FIT Wiki, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Překlad, jazykové úpravy, sjednocení a nová neoficiální řešení pod stejnou licencí. U otázek ze sbírky uvádíme krátké identifikační citace. [Přednášky](../assets/pdf/lectures.pdf) a [sbírka](../assets/pdf/study.pdf) jsou zveřejněny se svolením. Licence otázek se na tyto soubory nevztahuje.
 
 - S1 [2015-01-27](https://fit-wiki.cz/škola/předměty/mi-swe/swe_zkouska_2015-01-27)
 - S2 [2015-01-20](https://fit-wiki.cz/škola/předměty/mi-swe/swe_zkouska_2015-01-20)

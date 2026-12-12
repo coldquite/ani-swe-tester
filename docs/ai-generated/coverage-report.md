@@ -75,4 +75,4 @@ Ve smíšeném testu se střídají zdroje před zamícháním, takže jsou vžd
 
 ## Ověření
 
-Příkaz `node tests/check.cjs` ověřuje obě banky, odkazy na dokumentaci, identifikátory a třicet tisíc simulací. Pro každý režim kontroluje počet otázek, bodové složení, původ a konflikty. Zdrojové PDF se nepřenáší na server. Formální upřesnění a odkazy na specifikace jsou v jednotlivých auditech.
+Příkaz `node tests/check.cjs` ověřuje obě banky, odkazy na dokumentaci, identifikátory a třicet tisíc simulací. Pro každý režim kontroluje počet otázek, bodové složení, původ a konflikty. Odkazy do PDF vedou přímo na soubory v assets/pdf. Formální upřesnění a odkazy na specifikace jsou v jednotlivých auditech.

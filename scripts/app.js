@@ -30,7 +30,6 @@ let mode = ["history", "ai", "mixed"].includes(params.get("source"))
 if (overview && !params.has("set")) set = "combined";
 const app = $("app"),
   options = $("options");
-const files = {};
 let dirty = false;
 window.addEventListener("beforeunload", (e) => {
   if (dirty) {
@@ -89,47 +88,11 @@ function selector() {
     "</select></label>"
   );
 }
-function pdf(type, p) {
-  return (
-    '<a data-file="' +
-    type +
-    '" data-page="' +
-    p +
-    '" href="#' +
-    type +
-    '">s. ' +
-    p +
-    "</a>"
-  );
-}
-function linkFiles() {
-  document.querySelectorAll("[data-file]").forEach((a) => {
-    const type = a.dataset.file;
-    if (files[type]) {
-      a.href = files[type] + "#page=" + a.dataset.page;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.onclick = null;
-    } else {
-      a.title = "Vyberte vlastní PDF pro otevření stránky";
-      a.onclick = (e) => {
-        e.preventDefault();
-        $(type).click();
-      };
-    }
-  });
-}
-for (const type of ["lecture", "study"]) {
-  $(type).onchange = () => {
-    const file = $(type).files[0];
-    if (!file || file.type !== "application/pdf") return;
-    if (files[type]) URL.revokeObjectURL(files[type]);
-    files[type] = URL.createObjectURL(file);
-    linkFiles();
-    $(type).closest("details").open = true;
-    $(type).closest("details").querySelector("summary").textContent =
-      "PDF připojeno · klikněte znovu na číslo stránky";
-  };
+function pdf(type, page) {
+  const lecture = type === "lecture";
+  const file = lecture ? "lectures" : "study";
+  const title = lecture ? "Přednášky" : "Sbírka";
+  return `<a href="assets/pdf/${file}.pdf#page=${page}" target="_blank" rel="noopener" title="${title} · PDF · s. ${page} (nová karta)">s. ${page}</a>`;
 }
 function sources(q) {
   if (q.origin === "ai")
@@ -142,7 +105,7 @@ function sources(q) {
       esc(q.topic) +
       " · " +
       q.id +
-      "</p><p>Vlastní PDF · " +
+      "</p><p>PDF · " +
       q.pages
         .map(
           (p, i) =>
@@ -174,7 +137,7 @@ function sources(q) {
     q.lecture +
     " · " +
     q.pages.map((p) => pdf("lecture", p)).join(", ") +
-    " · <small>vlastní PDF</small></p><details><summary>Původ a znění · počet termínů " +
+    "</p><details><summary>Původ a znění · počet termínů " +
     q.dates.length +
     "</summary>" +
     q.sources
@@ -324,7 +287,6 @@ function showOverview() {
       set = "combined";
       showOverview();
     };
-    linkFiles();
   }
   options.oninput = filter;
   filter();
@@ -484,7 +446,6 @@ function render() {
       render();
     } else advance();
   };
-  linkFiles();
 }
 function advance() {
   dirty = true;
@@ -538,7 +499,6 @@ function review() {
     }
   };
   update();
-  linkFiles();
   scrollTo(0, 0);
 }
 function update() {
