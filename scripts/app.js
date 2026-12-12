@@ -10,6 +10,8 @@ const params = new URLSearchParams(location.search);
 const overview = document.body.classList.contains("overview");
 const exam = !overview && params.get("mode") === "exam";
 let set = Object.hasOwn(sets, params.get("set")) ? params.get("set") : "all";
+const hasStudyOnly = getQuestions("study").length > 0;
+if (set === "study" && !hasStudyOnly) set = overview ? "combined" : "all";
 const originLabel = (q) =>
   q.origin === "ai"
     ? "AI-generated"
@@ -69,6 +71,7 @@ function selector() {
   return (
     '<label>Sada otázek<select id="set">' +
     Object.entries(sets)
+      .filter(([id]) => id !== "study" || hasStudyOnly)
       .sort(([a], [b]) => setRank(a) - setRank(b))
       .map(
         ([id, [label]]) =>
@@ -229,11 +232,9 @@ function answer(q) {
 function empty() {
   return (
     '<div class="panel">' +
-    (set === "study"
-      ? "Všechny aktuální otázky ze sbírky mají i doložený termín. V přehledu zvolte původ „Také ve sbírce“."
-      : set === "p1"
-        ? "K úvodní přednášce nemáme samostatnou doloženou otázku."
-        : "Pro tuto kombinaci filtrů nemáme žádné otázky.") +
+    (set === "p1"
+      ? "K úvodní přednášce nemáme samostatnou doloženou otázku."
+      : "Pro tuto kombinaci filtrů nemáme žádné otázky.") +
     "</div>"
   );
 }
@@ -247,7 +248,9 @@ function showOverview() {
       .map((t) => "<option>" + t + "</option>")
       .join("") +
     '</select></label></div><div class="filters"><label>Hledat<input type="search" id="search" placeholder="Otázka, odpověď nebo datum"></label>' +
-    '<label>Původ<select id="origin"><option value="">Všechny zdroje</option><option value="history">Historické zkoušky</option><option value="ai">AI-generated</option><option value="study">Pouze studijní materiály</option><option>část A</option><option>rekonstrukce A</option><option>starší formát</option><option value="sbírka">Také ve sbírce</option></select></label><label>Přednáška<select id="block"><option value="">Všechny přednášky</option>' +
+    '<label>Původ<select id="origin"><option value="">Všechny zdroje</option><option value="history">Historické zkoušky</option><option value="ai">AI-generated</option>' +
+    (hasStudyOnly ? '<option value="study">Pouze studijní materiály</option>' : '') +
+    '<option>část A</option><option>rekonstrukce A</option><option>starší formát</option><option value="sbírka">Také ve sbírce</option></select></label><label>Přednáška<select id="block"><option value="">Všechny přednášky</option>' +
     blocks
       .map((_, i) =>
         i ? '<option value="' + i + '">' + blockName(i) + "</option>" : "",
