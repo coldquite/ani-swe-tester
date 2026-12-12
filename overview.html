@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ANI-SWE Tester · Přehled otázek</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style/main.css" />
+    <script defer src="scripts/questions.js"></script>
+    <script defer src="scripts/question-sets.js"></script>
+    <script defer src="scripts/app.js"></script>
+  </head>
+  <body class="overview">
+    <header>
+      <nav>
+        <strong
+          ><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#225add" />
+            <path
+              d="M8 21L15 8L24 21Z"
+              stroke="white"
+              fill="none"
+              stroke-width="1.6"
+            />
+            <g fill="white">
+              <circle cx="8" cy="21" r="3" />
+              <circle cx="15" cy="8" r="3" />
+              <circle cx="24" cy="21" r="3" />
+            </g></svg
+          >ANI-SWE <span>Tester</span></strong
+        >
+        <div id="nav"></div>
+      </nav>
+    </header>
+    <main>
+      <div id="options"></div>
+      <div id="app"></div>
+      <footer>
+        <div class="row">
+          <a href="docs/question-bank-audit.md">Audit otázek</a
+          ><a href="https://github.com/coldquite/ani-swe-tester">GitHub ↗</a>
+        </div>
+        <p>
+          Neoficiální příprava na část A · FIT ČVUT. Vzorové odpovědi slouží k
+          samokontrole.
+        </p>
+        <details>
+          <summary>Podklady a licence</summary>
+          <p>
+            Otázky upravené podle záznamů přispěvatelů FIT Wiki ·
+            <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+              >CC BY-NC-SA 4.0</a
+            >. Zdroje najdete u jednotlivých otázek.
+          </p>
+          <p>
+            Pro přímé odkazy na stránky vyberte vlastní kopie PDF. Soubory
+            zůstávají v prohlížeči do opuštění stránky.
+          </p>
+          <label
+            >Přednášky · lecture-01_merged.pdf<input
+              type="file"
+              accept="application/pdf"
+              id="lecture"
+          /></label>
+          <label
+            >Sbírka · ni-swe fix.pdf<input
+              type="file"
+              accept="application/pdf"
+              id="study"
+          /></label>
+        </details>
+      </footer>
+    </main>
+  </body>
+</html>
